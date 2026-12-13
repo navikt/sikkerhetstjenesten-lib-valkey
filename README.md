@@ -20,6 +20,8 @@ Included candidates:
 
 This is intentionally framework-facing but avoids app-specific business logic or claims handling.
 
+Releases are published to [GitHub Packages](https://github.com/navikt/sikkerhetstjenesten-lib-valkey/packages) as `no.nav.felles:sikkerhetstjenesten-lib-valkey:<version>`.
+
 ## Once-only notifications
 
 Auto-configured `MessagePublisher` beans support `infoOnce`, `warnOnce`, and `errorOnce`:

@@ -1,1 +1,1 @@
-rootProject.name = "sikkerhetstjenesten-lib"
+rootProject.name = "sikkerhetstjenesten-lib-valkey"
