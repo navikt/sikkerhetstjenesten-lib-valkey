@@ -1,10 +1,10 @@
 package no.nav.sikkerhetstjenesten.felles.rest
 
+import glide.api.models.exceptions.TimeoutException as GlideTimeoutException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
-import io.lettuce.core.RedisCommandTimeoutException
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -34,7 +34,7 @@ class RestRetryingWhenRecoverableServiceTest : BehaviorSpec({
         "RecoverableRestException" to { RecoverableRestException(INTERNAL_SERVER_ERROR, uri) },
         "SocketTimeoutException" to { SocketTimeoutException("Tidsavbrudd") },
         "ResourceAccessException" to { ResourceAccessException("Tjenesten er utilgjengelig") },
-        "RedisCommandTimeoutException" to { RedisCommandTimeoutException("Tidsavbrudd i Redis") },
+        "GlideTimeoutException" to { GlideTimeoutException("Tidsavbrudd i Valkey") },
         "QueryTimeoutException" to { QueryTimeoutException("Tidsavbrudd i spørringen") },
     )
     val uoppretteligeFeil = listOf(

@@ -1,5 +1,6 @@
 package no.nav.sikkerhetstjenesten.felles.notifikasjon
 
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
 import no.nav.boot.conditionals.ConditionalOnGCP
 import no.nav.sikkerhetstjenesten.felles.utils.extensions.DomainExtensions.maskFnr
 import no.nav.sikkerhetstjenesten.felles.notifikasjon.logbook.LogbookNimbusJwtClaimsExtractor
@@ -10,7 +11,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Fallback
-import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.http.HttpStatus.CONTINUE
 import org.zalando.logbook.HeaderFilter
 import org.zalando.logbook.Logbook
@@ -41,7 +41,7 @@ class NotificationAutoConfiguration {
 
     @Bean
     @ConditionalOnGCP
-    fun redisMessageDeduplicator(valkey: StringRedisTemplate) = MessageDeduplicator(valkey)
+    fun valkeyMessageDeduplicator(valkey: StringValkeyTemplate) = MessageDeduplicator(valkey)
 
     @Bean
     @Fallback

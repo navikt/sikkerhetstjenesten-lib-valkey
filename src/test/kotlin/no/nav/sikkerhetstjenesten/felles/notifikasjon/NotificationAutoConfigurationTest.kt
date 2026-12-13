@@ -12,8 +12,8 @@ import io.mockk.verify
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.core.env.MapPropertySource
-import org.springframework.data.redis.core.StringRedisTemplate
-import org.springframework.data.redis.core.ValueOperations
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.core.ValueOperations
 import org.springframework.http.MediaType.APPLICATION_JSON
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.header
@@ -31,7 +31,7 @@ import java.util.function.Supplier
 
 class NotificationAutoConfigurationTest : BehaviorSpec({
 
-    Given("a local publisher without Redis") {
+    Given("a local publisher without Valkey") {
         Then("once-only notifications are supported") {
             AnnotationConfigApplicationContext().use { context ->
                 context.environment.propertySources.addFirst(
@@ -53,10 +53,10 @@ class NotificationAutoConfigurationTest : BehaviorSpec({
 
     listOf(false, true).forEach { slack ->
         Given("a GCP publisher with slack=$slack") {
-            Then("Redis is used instead of the local fallback") {
-                val redis = mockk<StringRedisTemplate>(relaxed = true)
+            Then("Valkey is used instead of the local fallback") {
+                val valkey = mockk<StringValkeyTemplate>(relaxed = true)
                 val values = mockk<ValueOperations<String, String>>()
-                every { redis.opsForValue() } returns values
+                every { valkey.opsForValue() } returns values
                 every { values.setIfAbsent(any(), "true", ofDays(30)) } returnsMany listOf(true, false)
 
                 AnnotationConfigApplicationContext().use { context ->
@@ -68,7 +68,7 @@ class NotificationAutoConfigurationTest : BehaviorSpec({
                     if (slack) properties["slack.webhook"] = ""
                     context.environment.propertySources.addFirst(MapPropertySource("test", properties))
                     context.registerBean(JsonMapper::class.java, Supplier { JsonMapper.builder().build() })
-                    context.registerBean(StringRedisTemplate::class.java, Supplier { redis })
+                    context.registerBean(StringValkeyTemplate::class.java, Supplier { valkey })
                     context.register(NotificationAutoConfiguration::class.java)
                     context.refresh()
 
@@ -104,7 +104,7 @@ class NotificationAutoConfigurationTest : BehaviorSpec({
                             MapPropertySource("test", mapOf("NAIS_CLUSTER_NAME" to "prod-gcp"))
                         )
                         context.registerBean(JsonMapper::class.java, Supplier { mapper })
-                        context.registerBean(StringRedisTemplate::class.java, Supplier { mockk(relaxed = true) })
+                        context.registerBean(StringValkeyTemplate::class.java, Supplier { mockk(relaxed = true) })
                         names.take(filterCount).forEachIndexed { index, name ->
                             context.registerBean("headerFilter$index", HeaderFilter::class.java, Supplier {
                                 replaceHeaders(name, "MASKED")

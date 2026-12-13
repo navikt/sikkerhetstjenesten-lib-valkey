@@ -7,25 +7,25 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import no.nav.sikkerhetstjenesten.felles.cache.CachePingable
-import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties
-import org.springframework.data.redis.connection.RedisConnection
-import org.springframework.data.redis.core.RedisCallback
-import org.springframework.data.redis.core.StringRedisTemplate
+import io.valkey.springframework.boot.autoconfigure.data.valkey.ValkeyProperties
+import io.valkey.springframework.data.valkey.connection.ValkeyConnection
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.core.ValkeyCallback
 
 class CachePingableTest : BehaviorSpec({
 
-    val connection = mockk<RedisConnection>(relaxed = true)
-    val valkey = mockk<StringRedisTemplate>()
-    every { valkey.execute<Unit>(any<RedisCallback<Unit>>()) } answers {
-        firstArg<RedisCallback<Unit>>().doInRedis(connection)
+    val connection = mockk<ValkeyConnection>(relaxed = true)
+    val valkey = mockk<StringValkeyTemplate>()
+    every { valkey.execute<Unit>(any<ValkeyCallback<Unit>>()) } answers {
+        firstArg<ValkeyCallback<Unit>>().doInValkey(connection)
     }
-    val pingable = CachePingable(valkey, DataRedisProperties().apply {
+    val pingable = CachePingable(valkey, ValkeyProperties().apply {
         host = "localhost"
         port = 6379
     })
 
     Given("ping mot cache-tilkobling") {
-        When("Redis returnerer PONG") {
+        When("Valkey returnerer PONG") {
             Then("kaster ingen feil") {
                 every {
                     connection.ping()
@@ -35,7 +35,7 @@ class CachePingableTest : BehaviorSpec({
                 }
             }
         }
-        When("Redis returnerer pong lowercase") {
+        When("Valkey returnerer pong lowercase") {
             Then("kaster ingen feil") {
                 every { connection.ping() } returns "pong"
                 shouldNotThrowAny {
@@ -43,7 +43,7 @@ class CachePingableTest : BehaviorSpec({
                 }
             }
         }
-        When("Redis returnerer noe annet enn pong") {
+        When("Valkey returnerer noe annet enn pong") {
             Then("kaster IllegalStateException") {
                 every {
                     connection.ping()
@@ -53,7 +53,7 @@ class CachePingableTest : BehaviorSpec({
                 }
             }
         }
-        When("Redis returnerer null") {
+        When("Valkey returnerer null") {
             Then("kaster IllegalStateException") {
                 every {
                     connection.ping()

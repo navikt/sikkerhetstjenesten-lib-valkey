@@ -7,8 +7,10 @@ opentelemetry = "2.34.0"
 opentelemetry-alpha = "2.34.0-alpha"
 slack-api = "1.57.0"
 spring-boot = "4.2.0"
+spring-data-valkey = "2.0.1"
 springdoc = "3.2.1"
 springmockk = "5.0.1"
+valkey-glide = "2.6.0"
 
 [libraries]
 boot-conditionals = { module = "no.nav.boot:boot-conditionals", version.ref = "boot-conditionals" }
@@ -28,14 +30,16 @@ slack = { module = "com.slack.api:slack-api-client-kotlin-extension", version.re
 spring-boot-micrometer-metrics-test = { module = "org.springframework.boot:spring-boot-micrometer-metrics-test" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-aspectj = { module = "org.springframework.boot:spring-boot-starter-aspectj" }
-spring-boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis" }
+spring-boot-starter-data-valkey = { module = "io.valkey.springframework.boot:spring-boot-starter-data-valkey", version.ref = "spring-data-valkey" }
 spring-boot-starter-graphql = { module = "org.springframework.boot:spring-boot-starter-graphql" }
 spring-boot-starter-oauth2-client = { module = "org.springframework.boot:spring-boot-starter-security-oauth2-client" }
 spring-boot-starter-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server" }
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
 spring-boot-starter-webclient = { module = "org.springframework.boot:spring-boot-starter-webclient" }
+spring-messaging = { module = "org.springframework:spring-messaging" }
 springdoc-openapi-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmockk" }
+valkey-glide = { module = "io.valkey:valkey-glide", version.ref = "valkey-glide" }
 
 [bundles]
 kotest = ["kotest-runner-junit5", "kotest-assertions-core", "kotest-extensions-spring"]

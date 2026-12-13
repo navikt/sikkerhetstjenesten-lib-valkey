@@ -2,11 +2,11 @@ package no.nav.sikkerhetstjenesten.felles.notifikasjon
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.Expiry
-import org.springframework.data.redis.core.StringRedisTemplate
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
 import java.time.Duration
 
 class MessageDeduplicator(
-    private val valkey: StringRedisTemplate? = null,
+    private val valkey: StringValkeyTemplate? = null,
     ticker: () -> Long = System::nanoTime,
 ) {
     private val local = Caffeine.newBuilder()
@@ -17,7 +17,7 @@ class MessageDeduplicator(
     fun claim(key: String, ttl: Duration): Boolean =
         if (valkey != null) {
             checkNotNull(valkey.opsForValue().setIfAbsent(key, "true", ttl)) {
-                "Redis did not return a result for notification deduplication"
+                "Valkey did not return a result for notification deduplication"
             }
         } else {
             local.asMap().putIfAbsent(key, ttl) == null

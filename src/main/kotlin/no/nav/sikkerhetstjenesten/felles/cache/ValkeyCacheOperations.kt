@@ -4,10 +4,10 @@ import no.nav.sikkerhetstjenesten.felles.cache.CacheAutoConfiguration.Companion.
 import no.nav.sikkerhetstjenesten.felles.utils.cluster.ClusterUtils.Companion.isLocalOrTest
 import org.slf4j.LoggerFactory.getLogger
 import org.springframework.core.io.ClassPathResource
-import org.springframework.data.redis.core.Cursor
-import org.springframework.data.redis.core.ScanOptions
-import org.springframework.data.redis.core.StringRedisTemplate
-import org.springframework.data.redis.core.script.RedisScript
+import io.valkey.springframework.data.valkey.core.Cursor
+import io.valkey.springframework.data.valkey.core.ScanOptions
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.core.script.ValkeyScript
 import java.time.Duration
 import java.util.UUID
 import kotlin.reflect.KClass
@@ -17,10 +17,10 @@ import no.nav.sikkerhetstjenesten.felles.utils.extensions.DomainExtensions.maskF
 
 
 private val BATCH_SIZE = 10_000
-private val SCRIPT = RedisScript.of(ClassPathResource("scripts/count-all-keys.lua"), List::class.java)
+private val SCRIPT = ValkeyScript.of(ClassPathResource("scripts/count-all-keys.lua"), List::class.java)
 
 class ValkeyCacheOperations(
-    private val valkey: StringRedisTemplate,
+    private val valkey: StringValkeyTemplate,
     vararg cfgs: CachableRestConfig) : CacheOperations {
 
     private val log = getLogger(javaClass)
@@ -233,4 +233,3 @@ class ValkeyCacheOperations(
             }
         }
 }
-

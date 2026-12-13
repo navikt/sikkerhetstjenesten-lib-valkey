@@ -5,17 +5,20 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
-import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties
+import io.valkey.springframework.boot.autoconfigure.data.valkey.ValkeyAutoConfiguration
+import io.valkey.springframework.data.valkey.cache.ValkeyCache
+import io.valkey.springframework.data.valkey.cache.ValkeyCacheManager
+import io.valkey.springframework.data.valkey.connection.ValkeyConnectionFactory
+import io.valkey.springframework.data.valkey.connection.valkeyglide.ValkeyGlideConnectionFactory
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.listener.ValkeyMessageListenerContainer
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration
 import org.springframework.cache.annotation.EnableCaching
 import org.springframework.cache.interceptor.AbstractCacheResolver
 import org.springframework.cache.interceptor.CacheInterceptor
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.MapPropertySource
-import org.springframework.data.redis.cache.RedisCache
-import org.springframework.data.redis.cache.RedisCacheManager
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory
-import org.springframework.data.redis.core.StringRedisTemplate
 import java.util.function.Supplier
 
 class CacheAutoConfigurationTest : BehaviorSpec({
@@ -26,32 +29,33 @@ class CacheAutoConfigurationTest : BehaviorSpec({
                 context.environment.propertySources.addFirst(
                     MapPropertySource("test", mapOf("NAIS_CLUSTER_NAME" to "prod-gcp"))
                 )
-                context.registerBean(LettuceConnectionFactory::class.java, Supplier { LettuceConnectionFactory() })
                 context.registerBean(MeterRegistry::class.java, Supplier { SimpleMeterRegistry() })
-                context.registerBean(DataRedisProperties::class.java, Supplier { DataRedisProperties() })
-                context.registerBean(StringRedisTemplate::class.java, Supplier {
-                    StringRedisTemplate(context.getBean(LettuceConnectionFactory::class.java))
-                })
                 context.registerBean(CachableRestConfig::class.java, Supplier {
                     object : CachableRestConfig {
                         override val navn = "pdl"
                         override val caches = setOf(CacheNøkkelConfig(navn))
                     }
                 })
-                context.register(CachingTestConfig::class.java, CacheAutoConfiguration::class.java)
+                context.register(CachingTestConfig::class.java)
                 context.addBeanFactoryPostProcessor {
-                    it.getBeanDefinition("redisMessageListenerContainer").propertyValues.add("autoStartup", false)
+                    it.getBeanDefinition("valkeyMessageListenerContainer").propertyValues.add("autoStartup", false)
                     it.getBeanDefinition("valkeyCacheOperations").isLazyInit = true
                 }
                 context.refresh()
 
-                val manager = context.getBean(RedisCacheManager::class.java)
+                val factory = context.getBean(ValkeyConnectionFactory::class.java)
+                factory.javaClass shouldBe ValkeyGlideConnectionFactory::class.java
+                context.getBean(StringValkeyTemplate::class.java).connectionFactory shouldBeSameInstanceAs factory
+                context.getBeansOfType(ValkeyMessageListenerContainer::class.java).keys shouldBe
+                    setOf("valkeyMessageListenerContainer")
+
+                val manager = context.getBean(ValkeyCacheManager::class.java)
                 val interceptor = context.getBean(CacheInterceptor::class.java)
                 val resolver = interceptor.cacheResolver as AbstractCacheResolver
                 resolver.cacheManager shouldBeSameInstanceAs manager
                 manager.cacheNames.toSet() shouldBe setOf("pdl")
 
-                val cache = manager.getCache("pdl") as RedisCache
+                val cache = manager.getCache("pdl") as ValkeyCache
                 val serialization = cache.cacheConfiguration.valueSerializationPair
                 val person = CachedPerson("test")
                 serialization.read(serialization.write(person)) shouldBe person
@@ -61,6 +65,7 @@ class CacheAutoConfigurationTest : BehaviorSpec({
 }) {
     @Configuration(proxyBeanMethods = false)
     @EnableCaching
+    @ImportAutoConfiguration(ValkeyAutoConfiguration::class, CacheAutoConfiguration::class)
     class CachingTestConfig
 
     data class CachedPerson(val id: String)

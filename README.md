@@ -22,6 +22,10 @@ This is intentionally framework-facing but avoids app-specific business logic or
 
 Releases are published to [GitHub Packages](https://github.com/navikt/sikkerhetstjenesten-lib-valkey/packages) as `no.nav.felles:sikkerhetstjenesten-lib-valkey:<version>`.
 
+The cache and GCP notification deduplication use Spring Data Valkey with Valkey GLIDE by default. Configure the connection with `spring.data.valkey.*` (for example, `spring.data.valkey.host` and `spring.data.valkey.port`), not `spring.data.redis.*`.
+
+For callers that construct a standalone client directly, pass `CacheConfig.clientConfiguration` to `GlideClient.createClient(...)` instead of using `CacheConfig.cacheURI`. The GLIDE configuration preserves TLS and authentication.
+
 ## Once-only notifications
 
 Auto-configured `MessagePublisher` beans support `infoOnce`, `warnOnce`, and `errorOnce`:
@@ -36,7 +40,7 @@ publisher.infoOnce(
 ```
 
 Set `spring.application.name`. Markers are scoped by application, cluster, notification
-level, and caller-supplied key. In GCP they are claimed atomically in Redis with the
+level, and caller-supplied key. In GCP they are claimed atomically in Valkey with the
 requested TTL; no cache registration is needed. Outside GCP they use an expiring
 in-memory cache shared by the auto-configured publishers in that application context.
 Normal `info`, `warn`, `error`, and `publish` calls are unchanged.

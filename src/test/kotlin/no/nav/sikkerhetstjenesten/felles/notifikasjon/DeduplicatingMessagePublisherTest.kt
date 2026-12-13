@@ -5,8 +5,8 @@ import io.kotest.core.spec.style.BehaviorSpec
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import org.springframework.data.redis.core.StringRedisTemplate
-import org.springframework.data.redis.core.ValueOperations
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.core.ValueOperations
 import java.time.Duration
 import java.time.Duration.ofDays
 import java.util.concurrent.Callable
@@ -135,12 +135,12 @@ class DeduplicatingMessagePublisherTest : BehaviorSpec({
             verify(exactly = 0) { delegate.info(any(), any()) }
         }
 
-        Then("Redis claims a namespaced marker atomically with the requested TTL") {
-            val redis = mockk<StringRedisTemplate>()
+        Then("Valkey claims a namespaced marker atomically with the requested TTL") {
+            val valkey = mockk<StringValkeyTemplate>()
             val values = mockk<ValueOperations<String, String>>()
-            every { redis.opsForValue() } returns values
+            every { valkey.opsForValue() } returns values
             every { values.setIfAbsent(any(), "true", ttl) } returnsMany listOf(true, false)
-            val publisher = DeduplicatingMessagePublisher(delegate, MessageDeduplicator(redis), "test", "dev-gcp")
+            val publisher = DeduplicatingMessagePublisher(delegate, MessageDeduplicator(valkey), "test", "dev-gcp")
 
             repeat(2) { publisher.infoOnce("image:v1", ttl, "header", "message") }
 
@@ -150,10 +150,10 @@ class DeduplicatingMessagePublisherTest : BehaviorSpec({
             verify(exactly = 1) { delegate.info(any(), any()) }
         }
 
-        Then("Redis failures propagate without publishing or using a local fallback") {
-            val redis = mockk<StringRedisTemplate>()
-            every { redis.opsForValue() } throws IllegalStateException("Redis unavailable")
-            val publisher = DeduplicatingMessagePublisher(delegate, MessageDeduplicator(redis), "test", "dev-gcp")
+        Then("Valkey failures propagate without publishing or using a local fallback") {
+            val valkey = mockk<StringValkeyTemplate>()
+            every { valkey.opsForValue() } throws IllegalStateException("Valkey unavailable")
+            val publisher = DeduplicatingMessagePublisher(delegate, MessageDeduplicator(valkey), "test", "dev-gcp")
 
             shouldThrow<IllegalStateException> {
                 publisher.infoOnce("image:v1", ttl, "header", "message")
