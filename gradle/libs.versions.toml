@@ -10,7 +10,7 @@ spring-boot = "4.2.1"
 spring-data-valkey = "2.0.1"
 springdoc = "3.3.0"
 springmockk = "5.0.1"
-valkey-glide = "2.6.0"
+valkey-glide = "2.7.0"
 
 [libraries]
 boot-conditionals = { module = "no.nav.boot:boot-conditionals", version.ref = "boot-conditionals" }
